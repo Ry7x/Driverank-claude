@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="sq" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DriveRank</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DriveRank">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23000'/%3E%3Ctext y='.9em' font-size='78' x='11'%3E%F0%9F%8F%8E%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#000;--bg2:#1c1c1e;--bg3:#2c2c2e;--surface:#1c1c1e;--surface2:#2c2c2e;--sep:rgba(255,255,255,.1);--sep2:rgba(255,255,255,.06);--label:#fff;--label2:rgba(255,255,255,.6);--label3:rgba(255,255,255,.3);--label4:rgba(255,255,255,.12);--blue:#0a84ff;--blue-bg:rgba(10,132,255,.15);--green:#30d158;--green-bg:rgba(48,209,88,.15);--red:#ff453a;--red-bg:rgba(255,69,58,.15);--orange:#ff9f0a;--orange-bg:rgba(255,159,10,.15);--purple:#bf5af2;--purple-bg:rgba(191,90,242,.15);--nav-h:82px;--sf:-apple-system,"SF Pro Display","SF Pro Text","Helvetica Neue",sans-serif;--ease:cubic-bezier(.4,0,.2,1)}
+[data-theme="light"]{--bg:#f2f2f7;--bg2:#fff;--bg3:#f2f2f7;--surface:#fff;--surface2:#f2f2f7;--sep:rgba(60,60,67,.12);--sep2:rgba(60,60,67,.06);--label:#000;--label2:rgba(60,60,67,.6);--label3:rgba(60,60,67,.3);--label4:rgba(60,60,67,.15);--blue:#007aff;--blue-bg:rgba(0,122,255,.1);--green:#34c759;--green-bg:rgba(52,199,89,.1);--red:#ff3b30;--red-bg:rgba(255,59,48,.1);--orange:#ff9500;--orange-bg:rgba(255,149,0,.1);--purple:#af52de;--purple-bg:rgba(175,82,222,.1)}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;overflow:hidden;-webkit-font-smoothing:antialiased;font-family:var(--sf);color:var(--label)}
+.app{position:relative;width:100%;max-width:430px;height:100vh;margin:0 auto;background:var(--bg);overflow:hidden}
+.screen{display:none;flex-direction:column;position:absolute;inset:0;background:var(--bg)}
+.screen.on{display:flex;animation:fadeUp .3s var(--ease) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+#s-auth{display:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:absolute;inset:0}
+#s-auth.on{display:block;animation:fadeUp .3s var(--ease) both}
+#s-auth::-webkit-scrollbar{display:none}
+
+/* AUTH */
+.auth-hero{padding:56px 28px 24px;text-align:center}
+.auth-wm{font-size:36px;font-weight:800;letter-spacing:-.5px;color:var(--label)}
+.auth-wm span{color:var(--blue)}
+.auth-tag{font-size:14px;color:var(--label3);margin-top:6px;font-weight:300}
+.auth-card{margin:0 16px 48px;background:var(--surface);border-radius:20px;overflow:hidden}
+.seg{display:flex;background:var(--sep2);border-radius:10px;margin:14px 14px 0;padding:3px;gap:3px}
+.seg-b{flex:1;padding:8px;border:none;border-radius:8px;font-family:var(--sf);font-size:14px;font-weight:500;cursor:pointer;background:transparent;color:var(--label3);transition:all .2s var(--ease)}
+.seg-b.on{background:var(--surface2);color:var(--label);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.aform{padding:14px;display:none}
+.aform.on{display:block}
+.igrp{background:var(--bg3);border-radius:12px;overflow:hidden;margin-bottom:11px}
+.irow{display:flex;align-items:center;border-bottom:1px solid var(--sep)}
+.irow:last-child{border-bottom:none}
+.ilbl{font-size:15px;color:var(--label);padding:13px 14px;min-width:90px;flex-shrink:0}
+.ifield{flex:1;border:none;background:transparent;font-family:var(--sf);font-size:15px;color:var(--label);padding:13px 14px 13px 0;outline:none;-webkit-appearance:none}
+.ifield::placeholder{color:var(--label3)}
+.ifield option{background:var(--bg2);color:var(--label)}
+select.ifield{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23636366' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:30px}
+.aerr{display:none;background:var(--red-bg);border-radius:10px;padding:10px 13px;margin-bottom:10px;font-size:13px;color:var(--red)}
+.aerr.on{display:block}
+.abtn{display:block;width:100%;padding:15px;border-radius:13px;border:none;background:var(--blue);color:#fff;font-family:var(--sf);font-size:17px;font-weight:600;cursor:pointer;margin-bottom:12px;transition:opacity .15s;-webkit-appearance:none}
+.abtn:active{opacity:.8}
+.alink{text-align:center;font-size:13px;color:var(--label3);padding-bottom:4px}
+.alink span{color:var(--blue);cursor:pointer;font-weight:500}
+
+/* ONBOARDING */
+#s-ob{background:var(--bg)}
+.ob-slides{display:flex;overflow-x:hidden;scroll-snap-type:x mandatory;flex:1}
+.ob-slide{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 32px;text-align:center;gap:14px}
+.ob-emoji{font-size:72px}
+.ob-title{font-size:26px;font-weight:700;letter-spacing:-.5px;line-height:1.2;color:var(--label)}
+.ob-desc{font-size:16px;color:var(--label2);line-height:1.65;max-width:280px;font-weight:300}
+.ob-footer{padding:14px 24px 44px;display:flex;flex-direction:column;gap:12px;flex-shrink:0}
+.ob-dots{display:flex;justify-content:center;gap:7px}
+.ob-dot{width:7px;height:7px;border-radius:50%;background:var(--label4);transition:all .3s var(--ease)}
+.ob-dot.on{width:22px;border-radius:3px;background:var(--blue)}
+.ob-next{padding:16px;border-radius:14px;border:none;background:var(--blue);color:#fff;font-family:var(--sf);font-size:17px;font-weight:600;cursor:pointer;-webkit-appearance:none}
+.ob-next:active{opacity:.8}
+
+/* MAIN APP */
+#s-app{background:var(--bg)}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 20px 8px;flex-shrink:0;background:var(--surface);border-bottom:1px solid var(--sep)}
+.hdr-logo{font-size:18px;font-weight:800;letter-spacing:-.3px;color:var(--label)}
+.hdr-logo span{color:var(--blue)}
+.hdr-r{display:flex;align-items:center;gap:9px}
+.hdr-city{font-size:12px;font-weight:600;color:var(--blue);background:var(--blue-bg);border-radius:20px;padding:4px 11px}
+.hdr-av{width:30px;height:30px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;cursor:pointer;transition:transform .15s}
+.hdr-av:active{transform:scale(.9)}
+.pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;opacity:0;pointer-events:none;scrollbar-width:none;background:var(--bg);transition:opacity .28s var(--ease),transform .28s var(--ease);transform:translateY(6px)}
+.page.on{opacity:1;pointer-events:all;transform:translateY(0)}
+.page.slide-out-left{opacity:0;transform:translateX(-24px)}
+.page.slide-in-right{animation:slideInRight .28s var(--ease) both}
+.page.slide-in-left{animation:slideInLeft .28s var(--ease) both}
+@keyframes slideInRight{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:translateX(0)}}
+.page::-webkit-scrollbar{display:none}
+.tabbar{height:var(--nav-h);flex-shrink:0;background:var(--surface);border-top:1px solid var(--sep);display:flex;align-items:center;position:relative}
+.ti{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:none;background:transparent;color:var(--label3);transition:color .22s var(--ease),transform .15s var(--ease);padding-bottom:8px;position:relative;font-family:var(--sf);height:100%}
+.ti:active{transform:scale(.88)}
+.ti.on{color:var(--blue)}
+.ti.on .ti-l{color:var(--blue);font-weight:600}
+.ti.on .ti-dot{opacity:1;transform:scale(1)}
+.ti-dot{width:4px;height:4px;border-radius:50%;background:var(--blue);position:absolute;bottom:10px;left:50%;transform:translateX(-50%) scale(0);opacity:0;transition:all .22s var(--ease)}
+.ti svg{width:24px;height:24px;stroke-width:1.6}
+.ti-l{font-size:10px;font-weight:500;letter-spacing:.1px}
+
+/* CENTER ACTION BUTTON — Kokpit */
+.ti-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:none;background:transparent;font-family:var(--sf);padding-bottom:8px;position:relative;height:100%}
+.ti-center-btn{
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue) 0%,#5ac8fa 100%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 18px rgba(10,132,255,.45);
+  transition:all .22s var(--ease);
+  margin-bottom:2px;
+  margin-top:-18px;
+}
+.ti-center-btn:active{transform:scale(.88);box-shadow:0 2px 10px rgba(10,132,255,.3)}
+.ti-center-btn.on{box-shadow:0 6px 24px rgba(10,132,255,.6)}
+.ti-center-btn svg{width:26px;height:26px;stroke-width:1.8;color:#fff}
+.ti-center-l{font-size:10px;font-weight:600;letter-spacing:.1px;color:var(--blue)}
+.ti-center:active .ti-center-btn{transform:scale(.88)}
+
+/* Premium tab bar safe area */
+.tabbar{padding-bottom:env(safe-area-inset-bottom,0px)}
+
+/* DASHBOARD */
+.dash{padding:14px 16px 24px}
+.mode-seg{display:flex;background:var(--bg3);border-radius:10px;padding:3px;gap:3px;margin-bottom:16px}
+.m-btn{flex:1;padding:9px;border:none;border-radius:8px;font-family:var(--sf);font-size:14px;font-weight:500;cursor:pointer;background:transparent;color:var(--label3);transition:all .22s var(--ease);display:flex;align-items:center;justify-content:center;gap:6px}
+.m-btn svg{width:15px;height:15px;stroke-width:2}
+.m-btn.on{background:var(--surface2);color:var(--label);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.dpanel{display:none}
+.dpanel.on{display:block;animation:fadeUp .24s var(--ease) both}
+
+/* TRIP PANEL */
+.gauge-card{background:var(--surface);border-radius:20px;padding:18px 18px 14px;margin-bottom:12px}
+.status-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.live-badge{display:flex;align-items:center;gap:6px;background:var(--green-bg);border-radius:20px;padding:5px 11px;transition:background .3s}
+.live-badge.rec{background:var(--red-bg)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;transition:background .3s}
+.live-badge.rec .live-dot{background:var(--red);animation:pulse .9s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
+.live-txt{font-size:12px;font-weight:600;color:var(--green);transition:color .3s}
+.live-badge.rec .live-txt{color:var(--red)}
+.live-timer{margin-left:auto;font-size:15px;font-weight:300;color:var(--label2);font-variant-numeric:tabular-nums}
+.gw{position:relative;width:220px;height:220px;margin:0 auto 4px}
+.gw svg{width:100%;height:100%}
+.g-bg{fill:none;stroke:var(--bg3);stroke-width:12;stroke-linecap:round}
+.g-arc{fill:none;stroke:var(--blue);stroke-width:12;stroke-linecap:round;transition:stroke-dasharray .25s var(--ease),stroke .2s}
+.g-arc.danger{stroke:var(--red)}
+.gc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.g-num{font-size:64px;font-weight:700;line-height:1;letter-spacing:-3px;color:var(--label);font-variant-numeric:tabular-nums;transition:color .2s}
+.g-num.danger{color:var(--red)}
+.g-unit{font-size:11px;font-weight:400;color:var(--label3);letter-spacing:1px;margin-top:1px}
+.g-rank{margin-top:6px;display:flex;align-items:center;background:var(--blue-bg);border-radius:20px;padding:4px 12px}
+.g-rank-t{font-size:11px;font-weight:600;color:var(--blue)}
+.rec-wrap{display:flex;justify-content:center;margin:6px 0 14px}
+.rec-btn{width:70px;height:70px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .22s var(--ease);-webkit-appearance:none;position:relative}
+.rec-btn::before{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--green);opacity:.35;transition:all .22s var(--ease)}
+.rec-btn.idle{background:var(--green);box-shadow:0 4px 20px rgba(48,209,88,.4)}
+.rec-btn.recording{background:var(--red);box-shadow:0 4px 20px rgba(255,69,58,.4)}
+.rec-btn.recording::before{border-color:var(--red);animation:ripple 1.4s ease-out infinite}
+@keyframes ripple{0%{inset:-4px;opacity:.35}100%{inset:-18px;opacity:0}}
+.rec-btn:active{transform:scale(.92)}
+.rec-btn svg{width:26px;height:26px}
+.rec-stop{display:none}
+.recording .rec-stop{display:block}
+.recording .rec-play{display:none}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.sc{background:var(--surface);border-radius:14px;padding:11px 6px;text-align:center;transition:transform .15s}
+.sc:active{transform:scale(.96)}
+.sc-v{font-size:19px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.sc-l{font-size:9px;font-weight:400;color:var(--label3);margin-top:3px;text-transform:uppercase;letter-spacing:.3px}
+.beh-card{background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.beh-row{display:grid;grid-template-columns:72px 1fr 38px;align-items:center;gap:10px}
+.beh-l{font-size:13px;color:var(--label2)}
+.beh-t{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.beh-b{height:100%;border-radius:2px;transition:width .6s var(--ease)}
+.beh-v{font-size:12px;font-weight:500;color:var(--label2);text-align:right;font-variant-numeric:tabular-nums}
+.gps-warn{display:flex;align-items:center;gap:10px;background:var(--orange-bg);border-radius:12px;padding:11px 14px;margin-bottom:12px}
+.gps-warn svg{width:18px;height:18px;color:var(--orange);flex-shrink:0}
+.gps-warn-t{font-size:13px;color:var(--orange);font-weight:500}
+.gps-warn-s{font-size:11px;color:var(--orange);opacity:.8;margin-top:1px}
+
+/* DRAG PANEL */
+.drag-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.dmc{background:var(--surface);border-radius:16px;padding:16px;cursor:pointer;text-align:center;transition:all .2s var(--ease);border:2px solid transparent}
+.dmc.on{border-color:var(--blue);background:var(--blue-bg)}
+.dmc:active{transform:scale(.96)}
+.dmc-ico{font-size:26px;margin-bottom:8px}
+.dmc-n{font-size:15px;font-weight:600;color:var(--label)}
+.dmc-s{font-size:12px;color:var(--label3);margin-top:2px}
+.drag-ready-card{background:var(--surface);border-radius:20px;padding:24px;text-align:center;margin-bottom:12px}
+.drag-ready-ico{font-size:52px;margin-bottom:12px}
+.drag-ready-t{font-size:20px;font-weight:700;margin-bottom:6px;color:var(--label)}
+.drag-ready-s{font-size:14px;color:var(--label2);margin-bottom:20px;font-weight:300;line-height:1.5}
+.drag-go{width:100%;padding:16px;border-radius:13px;border:none;background:var(--blue);color:#fff;font-family:var(--sf);font-size:17px;font-weight:600;cursor:pointer;-webkit-appearance:none;transition:opacity .15s}
+.drag-go:active{opacity:.8}
+.drag-best{background:var(--surface);border-radius:16px;padding:16px;margin-bottom:12px}
+.drag-best-t{font-size:11px;font-weight:600;color:var(--label3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.drag-best-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dbg-v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--label)}
+.dbg-l{font-size:11px;color:var(--label3);margin-top:2px}
+.drag-run{display:none;background:var(--surface);border-radius:20px;padding:28px 20px;margin-bottom:12px;text-align:center;animation:fadeUp .2s var(--ease) both}
+.dr-spd{font-size:84px;font-weight:700;line-height:1;letter-spacing:-4px;font-variant-numeric:tabular-nums;color:var(--label)}
+.dr-unit{font-size:14px;color:var(--label3);margin-bottom:20px}
+.dr-prog-bar{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden;margin-bottom:6px}
+.dr-prog-fill{height:100%;border-radius:4px;background:var(--blue);transition:width .25s var(--ease)}
+.dr-prog-lbls{display:flex;justify-content:space-between;font-size:12px;color:var(--label3);margin-bottom:16px}
+.dr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.drs-c{background:var(--bg3);border-radius:12px;padding:12px 8px;text-align:center}
+.drs-v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--label)}
+.drs-l{font-size:10px;color:var(--label3);margin-top:2px}
+.drag-cancel{width:100%;padding:13px;border-radius:12px;border:none;background:var(--bg3);color:var(--red);font-family:var(--sf);font-size:15px;font-weight:600;cursor:pointer;-webkit-appearance:none}
+
+/* RESULT OVERLAY */
+.res-ov{position:absolute;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column;padding:14px 0 18px}
+.res-ov.on{display:flex;animation:slideUp .35s var(--ease) both}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.res-hdr{display:flex;align-items:center;justify-content:space-between;padding:0 20px;margin-bottom:10px;flex-shrink:0}
+.res-title{font-size:18px;font-weight:700;color:var(--label)}
+.res-close{width:28px;height:28px;border-radius:50%;background:var(--bg3);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--label2)}
+.res-close:active{transform:scale(.9)}
+.res-dots{display:flex;justify-content:center;gap:7px;margin-bottom:10px;flex-shrink:0}
+.res-dot{width:7px;height:7px;border-radius:50%;background:var(--label4);transition:all .25s var(--ease)}
+.res-dot.on{width:20px;border-radius:3px;background:var(--blue)}
+.res-scroll{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:10px;padding:0 16px;flex:1}
+.res-scroll::-webkit-scrollbar{display:none}
+.res-card{flex:0 0 calc(100% - 32px);scroll-snap-align:center;background:var(--surface);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.rc-body{padding:20px;flex:1;display:flex;flex-direction:column}
+.rc-eye{font-size:11px;font-weight:600;color:var(--label3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.rc-big{font-size:68px;font-weight:700;line-height:1;letter-spacing:-3px;color:var(--blue);font-variant-numeric:tabular-nums}
+.rc-big-l{font-size:13px;color:var(--label3);margin-top:2px;margin-bottom:16px}
+.rc-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.rc-sv{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--label)}
+.rc-sl{font-size:11px;color:var(--label3);margin-top:2px}
+.rc-div{height:1px;background:var(--sep);margin:0 0 12px}
+.rc-beh{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.rc-bc{background:var(--bg3);border-radius:11px;padding:10px 6px;text-align:center}
+.rc-bv{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--label)}
+.rc-bl{font-size:9px;color:var(--label3);margin-top:2px}
+.rc-acts{display:flex;gap:9px;margin-top:14px}
+.rc-btn{flex:1;padding:12px;border-radius:12px;border:none;font-family:var(--sf);font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity .15s;-webkit-appearance:none}
+.rc-btn svg{width:14px;height:14px}
+.rc-btn:active{opacity:.8}
+.rc-btn.blue{background:var(--blue);color:#fff}
+.rc-btn.ghost{background:var(--bg3);color:var(--label)}
+.rc-hint{text-align:center;margin-top:12px;font-size:12px;color:var(--label3)}
+.rc-rk-hero{display:flex;align-items:center;gap:16px;padding:20px;border-bottom:1px solid var(--sep)}
+.rc-rk-n{font-size:60px;font-weight:700;line-height:1;letter-spacing:-2px;color:var(--blue);font-variant-numeric:tabular-nums}
+.rc-rk-city{font-size:17px;font-weight:600;color:var(--label)}
+.rc-rk-sub{font-size:13px;color:var(--label3);margin-top:3px}
+.rc-rk-delta{font-size:14px;font-weight:600;color:var(--green);margin-top:5px}
+.rc-lb{flex:1;overflow:hidden}
+.rc-lb-row{display:flex;align-items:center;gap:10px;padding:11px 20px;border-bottom:1px solid var(--sep)}
+.rc-lb-row:last-child{border-bottom:none}
+.rc-lb-row.me{background:var(--blue-bg)}
+.rc-lb-p{font-size:13px;font-weight:600;width:26px;text-align:center;flex-shrink:0;color:var(--label3)}
+.rc-lb-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.rc-lb-n{flex:1;font-size:14px;font-weight:400;color:var(--label)}
+.rc-lb-n.me{color:var(--blue);font-weight:600}
+.rc-lb-s{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--label)}
+.rc-lb-u{font-size:10px;color:var(--label3)}
+
+/* RANKING */
+.pg{padding:0 16px 24px}
+.pg-title{font-size:24px;font-weight:700;letter-spacing:-.5px;padding:16px 0 4px;color:var(--label)}
+.pg-sub{font-size:14px;color:var(--label2);margin-bottom:14px}
+.scope-row{display:flex;gap:8px;margin-bottom:16px}
+.scope-btn{flex:1;padding:10px;border-radius:10px;border:none;font-family:var(--sf);font-size:14px;font-weight:500;cursor:pointer;background:var(--surface);color:var(--label2);transition:all .2s var(--ease);-webkit-appearance:none}
+.scope-btn.on{background:var(--blue);color:#fff;font-weight:600}
+.scope-btn:active{transform:scale(.96)}
+.my-pos{display:flex;align-items:center;gap:14px;background:var(--blue-bg);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.my-pos-n{font-size:34px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.my-pos-city{font-size:14px;font-weight:600;color:var(--blue)}
+.my-pos-lbl{font-size:12px;color:var(--label2);margin-top:1px}
+.my-pos-stat{font-size:13px;font-weight:500;margin-top:2px;color:var(--label);font-variant-numeric:tabular-nums}
+.my-pos-delta{font-size:13px;font-weight:600;color:var(--green)}
+.lb-card{background:var(--surface);border-radius:16px;overflow:hidden}
+.lb-row{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--sep)}
+.lb-row:last-child{border-bottom:none}
+.lb-row.me{background:var(--blue-bg)}
+.lb-pos{font-size:13px;font-weight:600;width:24px;text-align:center;flex-shrink:0;color:var(--label3)}
+.lb-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.lb-inf{flex:1}
+.lb-n{font-size:14px;font-weight:500;color:var(--label)}
+.lb-n.me{color:var(--blue);font-weight:600}
+.lb-s{font-size:11px;color:var(--label3);margin-top:1px}
+.lb-spd-w{text-align:right}
+.lb-spd{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--label)}
+.lb-spl{font-size:10px;color:var(--label3)}
+
+/* PROFILE */
+.pf-hero{background:var(--surface);padding:22px 20px 18px;display:flex;align-items:center;gap:16px;margin-bottom:1px}
+.pf-av{width:72px;height:72px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;flex-shrink:0}
+.pf-name{font-size:20px;font-weight:700;letter-spacing:-.3px;color:var(--label)}
+.pf-meta{font-size:13px;color:var(--label2);margin-top:3px}
+.pf-car{font-size:13px;color:var(--label2);margin-top:2px}
+.pf-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pf-chip{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--blue-bg);color:var(--blue)}
+.pf-chip.city{background:var(--purple-bg);color:var(--purple)}
+.pf-rank{display:flex;align-items:center;gap:14px;background:var(--blue-bg);margin:10px 16px;border-radius:16px;padding:15px}
+.pf-rank-n{font-size:44px;font-weight:700;color:var(--blue);letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.pf-rank-city{font-size:16px;font-weight:600;color:var(--label)}
+.pf-rank-dt{font-size:12px;color:var(--label3);margin-top:2px}
+.pf-rank-dl{font-size:13px;font-weight:600;color:var(--green);margin-top:4px}
+.pf-stats-g{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--sep);border-radius:16px;overflow:hidden;margin:0 16px 10px}
+.pf-sc{background:var(--surface);padding:16px}
+.pf-sc-lbl{font-size:11px;font-weight:500;color:var(--label3);text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px}
+.pf-sc-val{font-size:28px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums;color:var(--label)}
+.pf-sc-sub{font-size:12px;color:var(--label3);margin-top:2px}
+.stg-wrap{padding:0 16px 32px}
+.stg-st{font-size:13px;font-weight:600;color:var(--label3);text-transform:uppercase;letter-spacing:.3px;padding:16px 4px 8px}
+.stg-card{background:var(--surface);border-radius:16px;overflow:hidden;margin-bottom:10px}
+.stg-row{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--sep);cursor:pointer;transition:background .15s}
+.stg-row:hover{background:var(--sep2)}
+.stg-row:last-child{border-bottom:none}
+.stg-lbl{font-size:15px;font-weight:400;color:var(--label)}
+.stg-lbl.red{color:var(--red)}
+.stg-val{font-size:14px;color:var(--label3)}
+.stg-val.blue{color:var(--blue)}
+.sw{width:51px;height:31px;border-radius:16px;position:relative;cursor:pointer;transition:background .22s var(--ease);flex-shrink:0}
+.sw.on{background:var(--green)}.sw.off{background:var(--label4)}
+.sw::after{content:'';position:absolute;top:2px;border-radius:50%;width:27px;height:27px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .22s var(--ease)}
+.sw.on::after{left:22px}.sw.off::after{left:2px}
+.theme-seg{display:flex;background:var(--bg3);border-radius:10px;padding:3px;gap:3px}
+.theme-btn{flex:1;padding:8px;border:none;border-radius:8px;font-family:var(--sf);font-size:13px;font-weight:500;cursor:pointer;background:transparent;color:var(--label3);transition:all .2s var(--ease);display:flex;align-items:center;justify-content:center;gap:5px;-webkit-appearance:none}
+.theme-btn svg{width:13px;height:13px;stroke-width:2}
+.theme-btn.on{background:var(--surface2);color:var(--label);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(var(--nav-h) + 14px);left:50%;transform:translateX(-50%) translateY(8px);background:rgba(50,50,55,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;font-weight:500;font-family:var(--sf);display:flex;align-items:center;gap:8px;z-index:9999;opacity:0;transition:opacity .25s var(--ease),transform .25s var(--ease);white-space:nowrap;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* SPLASH SCREEN */
+#splash{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .5s var(--ease),transform .5s var(--ease)}
+#splash.hide{opacity:0;transform:scale(1.04);pointer-events:none}
+.splash-logo{font-size:44px;font-weight:800;letter-spacing:-.5px;color:#fff}
+.splash-logo span{color:#0a84ff}
+.splash-tag{font-size:14px;font-weight:300;color:rgba(255,255,255,.4);letter-spacing:1px}
+.splash-spinner{width:28px;height:28px;border:2px solid rgba(255,255,255,.15);border-top-color:#0a84ff;border-radius:50%;animation:spin .8s linear infinite;margin-top:20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* SHARE CARD OVERLAY */
+#share-ov{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:16px}
+#share-ov.on{display:flex;animation:fadeUp .3s var(--ease) both}
+#share-canvas-wrap{border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.8)}
+.share-ov-close{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+.share-ov-btns{display:flex;gap:10px;width:100%}
+.share-ov-btn{flex:1;padding:14px;border-radius:13px;border:none;font-family:var(--sf);font-size:15px;font-weight:600;cursor:pointer;-webkit-appearance:none}
+.share-ov-btn.blue{background:#0a84ff;color:#fff}
+.share-ov-btn.ghost{background:rgba(255,255,255,.12);color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- AUTH -->
+<div id="s-auth">
+  <div class="auth-hero"><div class="auth-wm">Drive<span>Rank</span></div><div class="auth-tag">Shpejt · Rendit · Drejto</div></div>
+  <div class="auth-card">
+    <div class="seg"><button class="seg-b on" id="tab-li" onclick="swTab('li')">Hyr</button><button class="seg-b" id="tab-rg" onclick="swTab('rg')">Regjistrohu</button></div>
+    <div class="aform on" id="fb-li">
+      <div class="igrp">
+        <div class="irow"><span class="ilbl">Email</span><input class="ifield" type="email" id="li-em" placeholder="adresa@email.com" autocomplete="email"></div>
+        <div class="irow"><span class="ilbl">Fjalëkalimi</span><input class="ifield" type="password" id="li-pw" placeholder="••••••" autocomplete="current-password"></div>
+      </div>
+      <div class="aerr" id="li-err"></div>
+      <button type="button" class="abtn" onclick="doLogin()">Hyr</button>
+      <div class="alink">Nuk ke llogari? <span onclick="swTab('rg')">Regjistrohu</span></div>
+    </div>
+    <div class="aform" id="fb-rg">
+      <div class="igrp">
+        <div class="irow"><span class="ilbl">Emri</span><input class="ifield" type="text" id="rg-nm" placeholder="Emri juaj" autocomplete="name"></div>
+        <div class="irow"><span class="ilbl">Email</span><input class="ifield" type="email" id="rg-em" placeholder="adresa@email.com" autocomplete="email"></div>
+        <div class="irow"><span class="ilbl">Fjalëkalimi</span><input class="ifield" type="password" id="rg-pw" placeholder="Min. 6 karaktere" autocomplete="new-password"></div>
+      </div>
+      <div class="igrp">
+        <div class="irow"><span class="ilbl">Makina</span><input class="ifield" type="text" id="rg-car" placeholder="p.sh. BMW M3"></div>
+        <div class="irow"><span class="ilbl">Qyteti</span>
+          <select class="ifield" id="rg-city">
+            <option value="" disabled selected>Zgjidh qytetin</option>
+            <option>Prishtinë</option><option>Prizren</option><option>Pejë</option><option>Mitrovicë</option><option>Gjakovë</option><option>Gjilan</option><option>Ferizaj</option><option>Vushtrri</option><option>Podujevë</option><option>Suharekë</option><option>Rahovec</option><option>Lipjan</option><option>Malishevë</option><option>Klinë</option><option>Skënderaj</option><option>Drenas</option><option>Istog</option><option>Deçan</option><option>Dragash</option><option>Kaçanik</option><option>Shtime</option><option>Fushë Kosovë</option><option>Obiliq</option>
+          </select>
+        </div>
+      </div>
+      <div class="aerr" id="rg-err"></div>
+      <button type="button" class="abtn" onclick="doRegister()">Krijo Llogarinë</button>
+      <div class="alink">Ke llogari? <span onclick="swTab('li')">Hyr</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ONBOARDING -->
+<div class="screen" id="s-ob">
+  <div class="ob-slides" id="ob-sl">
+    <div class="ob-slide"><div class="ob-emoji">🏎️</div><div class="ob-title">Mirë se vjen,<br><span id="ob-name" style="color:var(--blue)">Driver</span>!</div><div class="ob-desc">DriveRank mat shpejtësinë tënde reale me GPS dhe të vendos në renditje kundër shoferëve nga qyteti yt.</div></div>
+    <div class="ob-slide"><div class="ob-emoji">📍</div><div class="ob-title">GPS Real</div><div class="ob-desc">Lejo aksesin tek vendndodhja kur të kërkohet. Shpejtësia matet saktë nga GPS i telefonit.</div></div>
+    <div class="ob-slide"><div class="ob-emoji">🏆</div><div class="ob-title">Renditja Lokale</div><div class="ob-desc">Pas çdo udhëtimi shikon pozicionin tënd në qytetin tënd. Lufto për kreun!</div></div>
+  </div>
+  <div class="ob-footer">
+    <div class="ob-dots"><div class="ob-dot on" id="obd0"></div><div class="ob-dot" id="obd1"></div><div class="ob-dot" id="obd2"></div></div>
+    <button class="ob-next" id="ob-btn" onclick="obNext()">Vazhdo</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="screen" id="s-app">
+  <div class="hdr">
+    <div class="hdr-logo">Drive<span>Rank</span></div>
+    <div class="hdr-r"><span class="hdr-city" id="hdr-city">Prizren</span><div class="hdr-av" id="hdr-av" onclick="goPage('profile')">JD</div></div>
+  </div>
+  <div class="pages">
+
+    <!-- DASHBOARD -->
+    <div class="page on" id="pg-dash">
+      <div class="dash">
+        <div class="mode-seg">
+          <button class="m-btn on" id="m-trip" onclick="setMode('trip')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l3 3"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>Udhëtim</button>
+          <button class="m-btn" id="m-drag" onclick="setMode('drag')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M15 6l6 6-6 6"/></svg>Drag</button>
+        </div>
+
+        <!-- TRIP PANEL -->
+        <div class="dpanel on" id="p-trip">
+          <div id="gps-warn" style="display:none" class="gps-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div><div class="gps-warn-t">GPS i kufizuar</div><div class="gps-warn-s">Duke përdorur simulim — GPS kërkon HTTPS</div></div></div>
+          <div class="gauge-card">
+            <div class="status-row">
+              <div class="live-badge" id="live-badge"><div class="live-dot"></div><span class="live-txt" id="live-txt">Gati</span></div>
+              <span class="live-timer" id="live-timer">00:00</span>
+            </div>
+            <div class="gw">
+              <svg viewBox="0 0 220 220">
+                <circle class="g-bg" cx="110" cy="110" r="94" stroke-dasharray="395.8 131.9" stroke-dashoffset="-33" transform="rotate(-30 110 110)"/>
+                <circle class="g-arc" id="g-arc" cx="110" cy="110" r="94" stroke-dasharray="0 527.8" stroke-dashoffset="-33" transform="rotate(-30 110 110)"/>
+                <g id="g-ticks"></g>
+                <g id="g-lbls" font-family="-apple-system,sans-serif" font-size="9" fill="rgba(255,255,255,.2)" text-anchor="middle" dominant-baseline="central"></g>
+                <circle cx="110" cy="110" r="78" fill="var(--surface)"/>
+              </svg>
+              <div class="gc">
+                <div class="g-num" id="g-num">0</div>
+                <div class="g-unit">KM/ORË</div>
+                <div class="g-rank"><span class="g-rank-t" id="g-rank">VENDI #3</span></div>
+              </div>
+            </div>
+            <div class="rec-wrap">
+              <button class="rec-btn idle" id="rec-btn" onclick="toggleTrip()">
+                <svg class="rec-play" viewBox="0 0 24 24" fill="white" width="28" height="28"><circle cx="12" cy="12" r="8" fill="rgba(255,255,255,.2)"/></svg>
+                <svg class="rec-stop" viewBox="0 0 24 24" fill="white" width="22" height="22"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="stat-row">
+            <div class="sc"><div class="sc-v" id="t-max" style="color:var(--blue)">0</div><div class="sc-l">Maks</div></div>
+            <div class="sc"><div class="sc-v" id="t-avg" style="color:var(--purple)">0</div><div class="sc-l">Mes.</div></div>
+            <div class="sc"><div class="sc-v" id="t-dst" style="color:var(--orange)">0.0</div><div class="sc-l">km</div></div>
+            <div class="sc"><div class="sc-v" id="t-cnt" style="color:var(--green)">0</div><div class="sc-l">Udht.</div></div>
+          </div>
+          <div class="beh-card">
+            <div class="beh-row"><div class="beh-l">Nxitim</div><div class="beh-t"><div class="beh-b" id="b-a" style="width:0%;background:var(--green)"></div></div><div class="beh-v" id="b-av">—</div></div>
+            <div class="beh-row"><div class="beh-l">Frenim</div><div class="beh-t"><div class="beh-b" id="b-b" style="width:0%;background:var(--red)"></div></div><div class="beh-v" id="b-bv">—</div></div>
+            <div class="beh-row"><div class="beh-l">Kthesë</div><div class="beh-t"><div class="beh-b" id="b-c" style="width:0%;background:var(--orange)"></div></div><div class="beh-v" id="b-cv">—</div></div>
+            <div class="beh-row"><div class="beh-l">G-Forcë</div><div class="beh-t"><div class="beh-b" id="b-g" style="width:0%;background:var(--blue)"></div></div><div class="beh-v" id="b-gv">—</div></div>
+          </div>
+        </div>
+
+        <!-- DRAG PANEL -->
+        <div class="dpanel" id="p-drag">
+          <div class="drag-grid">
+            <div class="dmc on" onclick="setDM(this,'0-100')"><div class="dmc-ico">🏁</div><div class="dmc-n">0 – 100</div><div class="dmc-s">km/h sprint</div></div>
+            <div class="dmc" onclick="setDM(this,'0-200')"><div class="dmc-ico">⚡</div><div class="dmc-n">0 – 200</div><div class="dmc-s">km/h sprint</div></div>
+            <div class="dmc" onclick="setDM(this,'quarter')"><div class="dmc-ico">🚦</div><div class="dmc-n">¼ Milje</div><div class="dmc-s">402 metra</div></div>
+            <div class="dmc" onclick="setDM(this,'eighth')"><div class="dmc-ico">📏</div><div class="dmc-n">⅛ Milje</div><div class="dmc-s">201 metra</div></div>
+          </div>
+          <div id="drag-rw">
+            <div class="drag-ready-card"><div class="drag-ready-ico">🏎️</div><div class="drag-ready-t" id="dr-rt">Gati për 0–100</div><div class="drag-ready-s">Ndalo plotësisht, pastaj shtyp butonin dhe nise sa më shpejt!</div><button class="drag-go" onclick="startDrag()">Fillo Drag Run</button></div>
+            <div class="drag-best"><div class="drag-best-t">Rekordi Juaj</div><div class="drag-best-g"><div><div class="dbg-v" id="db-t" style="color:var(--blue)">—</div><div class="dbg-l">Koha</div></div><div><div class="dbg-v" id="db-s" style="color:var(--green)">—</div><div class="dbg-l">Top km/h</div></div><div><div class="dbg-v" id="db-r" style="color:var(--orange)">—</div><div class="dbg-l">Vendi</div></div></div></div>
+          </div>
+          <div class="drag-run" id="drag-run">
+            <div class="dr-spd" id="dr-spd">0</div>
+            <div class="dr-unit">KM/ORË</div>
+            <div class="dr-prog-bar"><div class="dr-prog-fill" id="dr-fill" style="width:0%"></div></div>
+            <div class="dr-prog-lbls"><span>0</span><span id="dr-tl">100 km/h</span></div>
+            <div class="dr-stats">
+              <div class="drs-c"><div class="drs-v" id="dr-t" style="color:var(--blue)">0.0s</div><div class="drs-l">Koha</div></div>
+              <div class="drs-c"><div class="drs-v" id="dr-gf" style="color:var(--red)">0.0g</div><div class="drs-l">G-Forcë</div></div>
+              <div class="drs-c"><div class="drs-v" id="dr-d" style="color:var(--orange)">0m</div><div class="drs-l">Distanca</div></div>
+            </div>
+            <button class="drag-cancel" onclick="cancelDrag()">Anulo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULT OVERLAY -->
+      <div class="res-ov" id="res-ov">
+        <div class="res-hdr"><div class="res-title">Rezultatet</div><button class="res-close" onclick="closeRes()">✕</button></div>
+        <div class="res-dots"><div class="res-dot on" id="rd0"></div><div class="res-dot" id="rd1"></div></div>
+        <div class="res-scroll" id="res-sc">
+          <div class="res-card">
+            <div class="rc-body">
+              <div class="rc-eye">1/2 · Statistikat e Udhëtimit</div>
+              <div class="rc-big" id="rc-spd">0</div>
+              <div class="rc-big-l">km/orë maksimale</div>
+              <div class="rc-3"><div><div class="rc-sv" id="rc-dst" style="color:var(--green)">0.0</div><div class="rc-sl">Distanca km</div></div><div><div class="rc-sv" id="rc-dur" style="color:var(--purple)">0:00</div><div class="rc-sl">Kohëzgjatja</div></div><div><div class="rc-sv" id="rc-avg" style="color:var(--orange)">0</div><div class="rc-sl">Mes. km/h</div></div></div>
+              <div class="rc-div"></div>
+              <div class="rc-beh"><div class="rc-bc"><div class="rc-bv" id="rc-acc" style="color:var(--green)">—</div><div class="rc-bl">Nxitim</div></div><div class="rc-bc"><div class="rc-bv" id="rc-brk" style="color:var(--red)">—</div><div class="rc-bl">Frenim</div></div><div class="rc-bc"><div class="rc-bv" id="rc-cor" style="color:var(--orange)">—</div><div class="rc-bl">Kthesë</div></div></div>
+              <div class="rc-acts">
+                <button class="rc-btn blue" onclick="openShareCard()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><path d="M21 15l-5-5L5 21"/></svg>Karta</button>
+                <button class="rc-btn ghost" onclick="shareTrip()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Shpërnda</button>
+                <button class="rc-btn ghost" onclick="toast('U ruajt!','#0a84ff')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Ruaj</button>
+              </div>
+              <div class="rc-hint">Rrëshqit majtas për renditjen →</div>
+            </div>
+          </div>
+          <div class="res-card">
+            <div class="rc-rk-hero"><div class="rc-rk-n" id="rc-rk">#3</div><div><div class="rc-rk-city" id="rc-rk-city">në Prizren sot</div><div class="rc-rk-sub">nga 847 shoferë</div><div class="rc-rk-delta" id="rc-rk-dl">↑ 2 pozicione</div></div></div>
+            <div class="rc-lb">
+              <div class="rc-lb-row"><div class="rc-lb-p">🥇</div><div class="rc-lb-av" style="background:#f59e0b">MK</div><div class="rc-lb-n">Marko K.</div><div class="rc-lb-s" style="color:var(--orange)">187</div><div class="rc-lb-u">km/h</div></div>
+              <div class="rc-lb-row"><div class="rc-lb-p">🥈</div><div class="rc-lb-av" style="background:#8e8e93">AR</div><div class="rc-lb-n">Arta R.</div><div class="rc-lb-s">162</div><div class="rc-lb-u">km/h</div></div>
+              <div class="rc-lb-row me"><div class="rc-lb-p" id="rc-lb-p" style="color:var(--blue)">#3</div><div class="rc-lb-av" id="rc-lb-av" style="background:var(--blue)">JD</div><div class="rc-lb-n me" id="rc-lb-n">Ju</div><div class="rc-lb-s" id="rc-lb-s" style="color:var(--blue)">—</div><div class="rc-lb-u">km/h</div></div>
+              <div class="rc-lb-row"><div class="rc-lb-p">🥉</div><div class="rc-lb-av" style="background:#a2845e">BL</div><div class="rc-lb-n">Besnik L.</div><div class="rc-lb-s">138</div><div class="rc-lb-u">km/h</div></div>
+              <div class="rc-lb-row"><div class="rc-lb-p" style="color:var(--label3)">#4</div><div class="rc-lb-av" style="background:#0891b2">FK</div><div class="rc-lb-n">Fitim K.</div><div class="rc-lb-s">129</div><div class="rc-lb-u">km/h</div></div>
+            </div>
+            <div class="rc-hint">← Rrëshqit djathtas për statistikat</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RANKING -->
+    <div class="page" id="pg-ranking">
+      <div class="pg">
+        <div class="pg-title">Renditja</div>
+        <div class="pg-sub" id="rk-sub">Prizren · Live</div>
+        <div class="scope-row">
+          <button class="scope-btn on" id="sc-city" onclick="setScope('city')">Qyteti im</button>
+          <button class="scope-btn" id="sc-reg" onclick="setScope('region')">Rajoni</button>
+        </div>
+        <div class="my-pos">
+          <div class="my-pos-n">#3</div>
+          <div style="flex:1"><div class="my-pos-city" id="rk-city-lbl">në Prizren sot</div><div class="my-pos-lbl">Pozicioni juaj</div><div class="my-pos-stat" id="rk-stat">0 km/h kulm</div></div>
+          <div class="my-pos-delta">↑ 2 sot</div>
+        </div>
+        <div class="lb-card">
+          <div class="lb-row"><div class="lb-pos" style="color:var(--orange)">🥇</div><div class="lb-av" style="background:#f59e0b">MK</div><div class="lb-inf"><div class="lb-n">Marko K.</div><div class="lb-s">143 udht · Prishtinë</div></div><div class="lb-spd-w"><div class="lb-spd" style="color:var(--orange)">187</div><div class="lb-spl">km/h</div></div></div>
+          <div class="lb-row"><div class="lb-pos" style="color:var(--label2)">🥈</div><div class="lb-av" style="background:#8e8e93">AR</div><div class="lb-inf"><div class="lb-n">Arta R.</div><div class="lb-s">98 udht · Prizren</div></div><div class="lb-spd-w"><div class="lb-spd">162</div><div class="lb-spl">km/h</div></div></div>
+          <div class="lb-row me"><div class="lb-pos" style="color:var(--blue)">#3</div><div class="lb-av" id="rk-av" style="background:var(--blue)">JD</div><div class="lb-inf"><div class="lb-n me" id="rk-nm">Ju</div><div class="lb-s" id="rk-sb">0 udht · Prizren</div></div><div class="lb-spd-w"><div class="lb-spd me" id="rk-sp" style="color:var(--blue)">0</div><div class="lb-spl">km/h</div></div></div>
+          <div class="lb-row"><div class="lb-pos" style="color:var(--orange);opacity:.7">🥉</div><div class="lb-av" style="background:#a2845e">BL</div><div class="lb-inf"><div class="lb-n">Besnik L.</div><div class="lb-s">54 udht · Gjakovë</div></div><div class="lb-spd-w"><div class="lb-spd">138</div><div class="lb-spl">km/h</div></div></div>
+          <div class="lb-row"><div class="lb-pos">#5</div><div class="lb-av" style="background:#0891b2">FK</div><div class="lb-inf"><div class="lb-n">Fitim K.</div><div class="lb-s">41 udht · Pejë</div></div><div class="lb-spd-w"><div class="lb-spd">129</div><div class="lb-spl">km/h</div></div></div>
+          <div class="lb-row"><div class="lb-pos">#6</div><div class="lb-av" style="background:#059669">SH</div><div class="lb-inf"><div class="lb-n">Shpresa H.</div><div class="lb-s">38 udht · Ferizaj</div></div><div class="lb-spd-w"><div class="lb-spd">124</div><div class="lb-spl">km/h</div></div></div>
+          <div class="lb-row"><div class="lb-pos">#7</div><div class="lb-av" style="background:#dc2626">EG</div><div class="lb-inf"><div class="lb-n">Erion G.</div><div class="lb-s">29 udht · Mitrovicë</div></div><div class="lb-spd-w"><div class="lb-spd">118</div><div class="lb-spl">km/h</div></div></div>
+          <div class="lb-row"><div class="lb-pos">#8</div><div class="lb-av" style="background:#7c3aed">VB</div><div class="lb-inf"><div class="lb-n">Valon B.</div><div class="lb-s">22 udht · Prizren</div></div><div class="lb-spd-w"><div class="lb-spd">112</div><div class="lb-spl">km/h</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRAG PAGE -->
+    <div class="page" id="pg-drag">
+      <div class="pg">
+        <div class="pg-title">Drag Rank</div>
+        <div class="pg-sub">Renditja e garëve drag</div>
+        <div class="lb-card" style="margin-bottom:14px">
+          <div style="padding:13px 16px;border-bottom:1px solid var(--sep);font-size:11px;font-weight:600;color:var(--label3);text-transform:uppercase;letter-spacing:.5px">0–100 km/h · Rajoni</div>
+          <div class="lb-row"><div class="lb-pos" style="color:var(--orange)">🥇</div><div class="lb-av" style="background:#f59e0b">MK</div><div class="lb-inf"><div class="lb-n">Marko K.</div><div class="lb-s">BMW M3 · Prishtinë</div></div><div class="lb-spd-w"><div class="lb-spd" style="color:var(--orange)">4.1s</div><div class="lb-spl">0–100</div></div></div>
+          <div class="lb-row me"><div class="lb-pos" style="color:var(--blue)">#2</div><div class="lb-av" id="drpg-av" style="background:var(--blue)">JD</div><div class="lb-inf"><div class="lb-n me" id="drpg-nm">Ju</div><div class="lb-s" id="drpg-sb">—</div></div><div class="lb-spd-w"><div class="lb-spd me" id="drpg-t" style="color:var(--blue)">—</div><div class="lb-spl">0–100</div></div></div>
+          <div class="lb-row"><div class="lb-pos" style="color:var(--orange);opacity:.7">🥉</div><div class="lb-av" style="background:#a2845e">BL</div><div class="lb-inf"><div class="lb-n">Besnik L.</div><div class="lb-s">Merc C63 · Gjakovë</div></div><div class="lb-spd-w"><div class="lb-spd">5.2s</div><div class="lb-spl">0–100</div></div></div>
+        </div>
+        <button class="drag-go" onclick="setMode('drag');goPage('dash')">Fillo nga Kokpiti →</button>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="page" id="pg-profile">
+      <div class="pf-hero"><div class="pf-av" id="pf-av">JD</div><div><div class="pf-name" id="pf-name">—</div><div class="pf-meta" id="pf-meta">—</div><div class="pf-car" id="pf-car">🚗 —</div><div class="pf-chips"><span class="pf-chip">PRO</span><span class="pf-chip">#3 Rajon</span><span class="pf-chip city" id="pf-city-chip">—</span></div></div></div>
+      <div class="pf-rank"><div class="pf-rank-n" id="pf-rn">#3</div><div><div class="pf-rank-city" id="pf-rc">—</div><div class="pf-rank-dt">Rajoni · Sot</div><div class="pf-rank-dl">↑ 2 pozicione</div></div></div>
+      <div class="pf-stats-g">
+        <div class="pf-sc"><div class="pf-sc-lbl">Shpejtësia Maks</div><div class="pf-sc-val" id="pf-top" style="color:var(--blue)">0</div><div class="pf-sc-sub">km/orë · rekord</div></div>
+        <div class="pf-sc"><div class="pf-sc-lbl">km këtë Javë</div><div class="pf-sc-val" id="pf-wk" style="color:var(--green)">0</div><div class="pf-sc-sub">km · javë aktuale</div></div>
+        <div class="pf-sc"><div class="pf-sc-lbl">Total Udhëtime</div><div class="pf-sc-val" id="pf-tr" style="color:var(--purple)">0</div><div class="pf-sc-sub">udhëtime</div></div>
+        <div class="pf-sc"><div class="pf-sc-lbl">Total km</div><div class="pf-sc-val" id="pf-km" style="color:var(--orange)">0</div><div class="pf-sc-sub">km gjithsej</div></div>
+      </div>
+      <div class="stg-wrap">
+        <div class="stg-st">Tema</div>
+        <div class="stg-card">
+          <div class="stg-row" style="cursor:default">
+            <span class="stg-lbl">Pamja</span>
+            <div class="theme-seg">
+              <button class="theme-btn on" id="th-dark" onclick="setTheme('dark')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>E errët</button>
+              <button class="theme-btn" id="th-light" onclick="setTheme('light')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>E bardhë</button>
+            </div>
+          </div>
+        </div>
+        <div class="stg-st">Cilësimet</div>
+        <div class="stg-card">
+          <div class="stg-row"><span class="stg-lbl">Njësia e Shpejtësisë</span><span class="stg-val">km/h</span></div>
+          <div class="stg-row"><span class="stg-lbl">Zbulimi Automatik</span><div class="sw on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div></div>
+          <div class="stg-row"><span class="stg-lbl">Efektet e Zërit</span><div class="sw on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div></div>
+          <div class="stg-row"><span class="stg-lbl">Njoftimet</span><div class="sw off" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div></div>
+          <div class="stg-row"><span class="stg-lbl">DriveRank Pro</span><span class="stg-val blue">Aktiv</span></div>
+          <div class="stg-row" onclick="doLogout()"><span class="stg-lbl red">Shkyçu</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="tabbar">
+
+    <!-- Renditja -->
+    <button class="ti" id="ti-ranking" onclick="goPage('ranking')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M18 20V10M12 20V4M6 20v-6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="ti-l">Renditja</span>
+      <span class="ti-dot"></span>
+    </button>
+
+    <!-- Drag -->
+    <button class="ti" id="ti-drag" onclick="goPage('drag')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M5 12h14" stroke-linecap="round"/>
+        <path d="M15 7l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4 7l2 2-2 2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="ti-l">Drag</span>
+      <span class="ti-dot"></span>
+    </button>
+
+    <!-- KOKPIT — center action button -->
+    <button class="ti-center" id="ti-dash" onclick="goPage('dash')">
+      <div class="ti-center-btn on" id="ti-dash-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="12" cy="12" r="10" stroke-opacity=".3"/>
+          <path d="M12 8v4l2.5 2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5.6 5.6l.7.7M18.4 5.6l-.7.7M5 12H3M21 12h-2" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <span class="ti-center-l">Kokpit</span>
+    </button>
+
+    <!-- Historia -->
+    <button class="ti" id="ti-history" onclick="goPage('drag')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M12 8v4l2 2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M3.05 11a9 9 0 1 1 .5 4" stroke-linecap="round"/>
+        <path d="M3 16v-5h5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="ti-l">Historia</span>
+      <span class="ti-dot"></span>
+    </button>
+
+    <!-- Profili -->
+    <button class="ti" id="ti-profile" onclick="goPage('profile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <circle cx="12" cy="7" r="4" stroke-linecap="round"/>
+        <path d="M5.5 20a6.5 6.5 0 0 1 13 0" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="ti-l">Profili</span>
+      <span class="ti-dot"></span>
+    </button>
+
+  </div>
+</div>
+
+<!-- SPLASH SCREEN -->
+<div id="splash">
+  <div style="font-size:56px;margin-bottom:4px">🏎️</div>
+  <div class="splash-logo">Drive<span>Rank</span></div>
+  <div class="splash-tag">SHPEJT · RENDIT · DREJTO</div>
+  <div class="splash-spinner"></div>
+</div>
+
+<!-- SHARE CARD OVERLAY -->
+<div id="share-ov">
+  <div id="share-canvas-wrap"><canvas id="share-canvas" width="1080" height="1080" style="width:300px;height:300px"></canvas></div>
+  <div class="share-ov-btns">
+    <button class="share-ov-btn blue" onclick="downloadShareCard()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:middle"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Ruaj Foton
+    </button>
+    <button class="share-ov-btn ghost" onclick="nativeShare()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:middle"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      Shpërnda
+    </button>
+  </div>
+  <button class="share-ov-close" onclick="closeShareOv()">✕</button>
+</div>
+
+</div>
+<div class="toast" id="toast"><div class="toast-dot" id="toast-dot"></div><span id="toast-msg"></span></div>
+
+<script>
+var U=null;
+try{U=JSON.parse(localStorage.getItem('dr')||'null');}catch(e){}
+var gpsId=null, simIv=null, curSpd=0, trRec=false, trT0=0, trTimIv=null;
+var trMax=0,trDst=0,trSmp=[],trA=0,trB=0,trC=0,trLastSpd=0,trLastTs=0;
+var dragMode='0-100',dragIv=null,dragT0=0;
+
+document.addEventListener('DOMContentLoaded',function(){
+  // Splash screen
+  setTimeout(function(){
+    var sp=document.getElementById('splash');
+    if(sp){sp.classList.add('hide');setTimeout(function(){sp.style.display='none';},500);}
+  },1600);
+
+  var t='dark';try{t=localStorage.getItem('dr-theme')||'dark';}catch(e){}
+  applyTheme(t,false);
+  if(U){applyUser();showScr('s-app');
+    // Set dash as default active page and tab
+    currentPage='dash';
+    var cb=document.getElementById('ti-dash-btn');if(cb)cb.classList.add('on');
+  }else{showScr('s-auth');}
+  buildGauge();setGauge(0);initResScroll();
+  syncTickColor();
+});
+
+function syncTickColor(){
+  var dark=document.documentElement.getAttribute('data-theme')==='dark';
+  var lbls=document.getElementById('g-lbls');
+  if(lbls)lbls.setAttribute('fill',dark?'rgba(255,255,255,.2)':'rgba(60,60,67,.22)');
+  document.querySelectorAll('#g-ticks line').forEach(function(l){
+    var isMaj=parseFloat(l.getAttribute('stroke-width'))>1.2;
+    l.setAttribute('stroke',dark?(isMaj?'rgba(255,255,255,.2)':'rgba(255,255,255,.08)'):(isMaj?'rgba(60,60,67,.2)':'rgba(60,60,67,.08)'));
+  });
+}
+
+function applyTheme(t,save){
+  document.documentElement.setAttribute('data-theme',t);
+  if(save){try{localStorage.setItem('dr-theme',t);}catch(e){}}
+  var d=document.getElementById('th-dark'),l=document.getElementById('th-light');
+  if(d)d.classList.toggle('on',t==='dark');
+  if(l)l.classList.toggle('on',t==='light');
+  syncTickColor();
+}
+function setTheme(t){applyTheme(t,true);toast(t==='dark'?'Tema e errët aktivizuar 🌙':'Tema e bardhë aktivizuar ☀️',t==='dark'?'#0a84ff':'#ff9f0a');}
+
+function showScr(id){
+  ['s-auth','s-ob','s-app'].forEach(function(s){var el=document.getElementById(s);if(el)el.classList.remove('on');});
+  var el=document.getElementById(id);if(el)el.classList.add('on');
+}
+function swTab(t){
+  ['li','rg'].forEach(function(k){
+    document.getElementById('tab-'+k).classList.toggle('on',k===t);
+    document.getElementById('fb-'+k).classList.toggle('on',k===t);
+  });
+  document.getElementById('li-err').classList.remove('on');
+  document.getElementById('rg-err').classList.remove('on');
+}
+function showErr(id,msg){var e=document.getElementById(id);e.textContent=msg;e.classList.add('on');}
+
+function doLogin(){
+  var em=(document.getElementById('li-em').value||'').trim();
+  var pw=document.getElementById('li-pw').value||'';
+  document.getElementById('li-err').classList.remove('on');
+  if(!em||!pw){showErr('li-err','Plotëso të gjitha fushat.');return;}
+  // Check localStorage first, fall back to in-memory U
+  var s=null;
+  try{s=JSON.parse(localStorage.getItem('dr')||'null');}catch(e){s=U;}
+  if(!s&&U) s=U; // in-memory fallback for sandbox
+  if(s&&s.em===em&&s.pw===pw){U=s;applyUser();showScr('s-app');}
+  else showErr('li-err','Email ose fjalëkalim i pasaktë.');
+}
+function doRegister(){
+  var nm=(document.getElementById('rg-nm').value||'').trim();
+  var em=(document.getElementById('rg-em').value||'').trim();
+  var pw=document.getElementById('rg-pw').value||'';
+  var car=(document.getElementById('rg-car').value||'').trim();
+  var city=document.getElementById('rg-city').value||'';
+  document.getElementById('rg-err').classList.remove('on');
+  if(!nm){showErr('rg-err','Shkruaj emrin tënd.');return;}
+  if(!em){showErr('rg-err','Shkruaj emailin tënd.');return;}
+  if(!pw){showErr('rg-err','Shkruaj fjalëkalimin.');return;}
+  if(pw.length<6){showErr('rg-err','Fjalëkalimi min. 6 karaktere.');return;}
+  if(!city){showErr('rg-err','Zgjidh qytetin tënd.');return;}
+  var pts=nm.split(' ');
+  var ini=((pts[0]||'?')[0]+((pts[1]?pts[1][0]:(pts[0][1]||'')))).toUpperCase();
+  U={nm:nm,em:em,pw:pw,car:car||'—',city:city,ini:ini,topSpeed:0,weekKm:0,trips:0,totalKm:0,rank:3,bestDrag:null};
+  try{localStorage.setItem('dr',JSON.stringify(U));}catch(e){}
+  document.getElementById('ob-name').textContent=pts[0];
+  obStep=0;document.getElementById('ob-sl').scrollLeft=0;
+  [0,1,2].forEach(function(i){var d=document.getElementById('obd'+i);if(d)d.className='ob-dot'+(i===0?' on':'');});
+  document.getElementById('ob-btn').textContent='Vazhdo';
+  showScr('s-ob');
+}
+function doLogout(){if(!confirm('Dëshiron të shkyçesh?'))return;stopGPS();try{localStorage.removeItem('dr');}catch(e){}U=null;showScr('s-auth');}
+
+var obStep=0;
+function obNext(){
+  var sl=document.getElementById('ob-sl');
+  if(obStep<2){obStep++;sl.scrollTo({left:obStep*sl.clientWidth,behavior:'smooth'});[0,1,2].forEach(function(i){var d=document.getElementById('obd'+i);if(d)d.className='ob-dot'+(i===obStep?' on':'');});if(obStep===2)document.getElementById('ob-btn').textContent='Fillo DriveRank 🏎️';}
+  else{applyUser();showScr('s-app');}
+}
+
+function applyUser(){
+  if(!U)return;
+  var fn=U.nm.split(' ')[0];
+  document.getElementById('hdr-city').textContent=U.city;
+  document.getElementById('hdr-av').textContent=U.ini||'?';
+  document.getElementById('pf-av').textContent=U.ini||'?';
+  document.getElementById('pf-name').textContent=U.nm;
+  document.getElementById('pf-meta').textContent=U.city+' · 2025';
+  document.getElementById('pf-car').textContent='🚗 '+(U.car||'—');
+  document.getElementById('pf-city-chip').textContent=U.city;
+  document.getElementById('pf-rn').textContent='#'+(U.rank||3);
+  document.getElementById('pf-rc').textContent='në '+U.city+' sot';
+  document.getElementById('pf-top').textContent=U.topSpeed||0;
+  document.getElementById('pf-wk').textContent=Math.round(U.weekKm||0);
+  document.getElementById('pf-tr').textContent=U.trips||0;
+  var km=U.totalKm||0;document.getElementById('pf-km').textContent=km>=1000?(km/1000).toFixed(1)+'k':Math.round(km);
+  document.getElementById('rk-city-lbl').textContent='në '+U.city+' sot';
+  document.getElementById('rk-sub').textContent=U.city+' · Live';
+  document.getElementById('rk-stat').textContent=(U.topSpeed||0)+' km/h kulm · '+(U.trips||0)+' udht.';
+  document.getElementById('rk-av').textContent=U.ini||'?';
+  document.getElementById('rk-nm').textContent='Ju · '+fn;
+  document.getElementById('rk-sb').textContent=(U.trips||0)+' udht · '+U.city;
+  document.getElementById('rk-sp').textContent=U.topSpeed||0;
+  document.getElementById('g-rank').textContent='VENDI #'+(U.rank||3);
+  document.getElementById('rc-rk-city').textContent='në '+U.city+' sot';
+  document.getElementById('rc-lb-av').textContent=U.ini||'?';
+  document.getElementById('rc-lb-n').textContent='Ju · '+fn;
+  document.getElementById('drpg-av').textContent=U.ini||'?';
+  document.getElementById('drpg-nm').textContent='Ju · '+fn;
+  document.getElementById('drpg-sb').textContent=(U.car||'—')+' · '+U.city;
+  document.getElementById('t-cnt').textContent=U.trips||0;
+  if(U.bestDrag){document.getElementById('db-t').textContent=U.bestDrag.time+'s';document.getElementById('db-s').textContent=U.bestDrag.spd;document.getElementById('db-r').textContent='#2';document.getElementById('drpg-t').textContent=U.bestDrag.time+'s';}
+}
+
+var PAGES=['ranking','drag','dash','history','profile'];
+var currentPage='ranking';
+var pageOrder={'ranking':0,'drag':1,'dash':2,'history':3,'profile':4};
+
+function goPage(id){
+  if(id===currentPage) return;
+  var fromIdx=pageOrder[currentPage]||0;
+  var toIdx=pageOrder[id]||0;
+  var goRight=toIdx>fromIdx;
+
+  // Animate out current page
+  var fromEl=document.getElementById('pg-'+currentPage);
+  if(fromEl){
+    fromEl.classList.remove('on');
+    fromEl.style.animation='none';
+    fromEl.offsetHeight;
+    fromEl.style.animation=goRight
+      ? 'slideInLeft .28s cubic-bezier(.4,0,.2,1) both reverse'
+      : 'slideInRight .28s cubic-bezier(.4,0,.2,1) both reverse';
+    setTimeout(function(){if(fromEl)fromEl.style.animation='none';},300);
+  }
+
+  // Animate in new page
+  var toEl=document.getElementById('pg-'+id);
+  if(toEl){
+    toEl.style.animation='none';
+    toEl.offsetHeight;
+    toEl.style.animation=goRight
+      ? 'slideInRight .28s cubic-bezier(.4,0,.2,1) both'
+      : 'slideInLeft .28s cubic-bezier(.4,0,.2,1) both';
+    toEl.classList.add('on');
+  }
+
+  // Update tab states
+  PAGES.forEach(function(p){
+    var ti=document.getElementById('ti-'+p);
+    if(ti) ti.classList.remove('on');
+  });
+  var active=document.getElementById('ti-'+id);
+  if(active) active.classList.add('on');
+
+  // Center button glow
+  var cb=document.getElementById('ti-dash-btn');
+  if(cb) cb.classList.toggle('on', id==='dash');
+
+  currentPage=id;
+}
+function setMode(m){['trip','drag'].forEach(function(k){document.getElementById('m-'+k).classList.toggle('on',k===m);document.getElementById('p-'+k).classList.toggle('on',k===m);});}
+
+/* GAUGE */
+var CIRC=2*Math.PI*94,ARC=CIRC*(240/360),OFF_G=-39.3;
+function buildGauge(){
+  var CX=110,CY=110,R=94,START=-120,SPAN=240,MAX=200;
+  var tg=document.getElementById('g-ticks'),lg=document.getElementById('g-lbls');
+  for(var v=0;v<=MAX;v+=10){
+    var major=v%50===0,ang=(START+(v/MAX)*SPAN)*Math.PI/180,len=major?11:v%20===0?7:4;
+    var x1=CX+Math.cos(ang)*R,y1=CY+Math.sin(ang)*R,x2=CX+Math.cos(ang)*(R-len),y2=CY+Math.sin(ang)*(R-len);
+    var ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+    ln.setAttribute('x1',x1);ln.setAttribute('y1',y1);ln.setAttribute('x2',x2);ln.setAttribute('y2',y2);
+    ln.setAttribute('stroke','rgba(255,255,255,.2)');ln.setAttribute('stroke-width',major?'1.5':'1');
+    tg.appendChild(ln);
+    if(major){var lx=CX+Math.cos(ang)*(R-22),ly=CY+Math.sin(ang)*(R-22);var t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',lx);t.setAttribute('y',ly);t.textContent=v;lg.appendChild(t);}
+  }
+}
+function setGauge(s){
+  var f=Math.min(s/200,1)*ARC;
+  var el=document.getElementById('g-arc');el.setAttribute('stroke-dasharray',f+' '+(CIRC-f));
+  var d=s>140;el.classList.toggle('danger',d);
+  var gn=document.getElementById('g-num');gn.textContent=Math.round(s);gn.classList.toggle('danger',d);
+}
+
+/* GPS */
+function startGPS(cb){
+  if(!navigator.geolocation){startSim(cb);return;}
+  gpsId=navigator.geolocation.watchPosition(
+    function(p){var raw=p.coords.speed;var kmh=raw!==null&&raw>=0?Math.min(raw*3.6,300):curSpd;curSpd=kmh;cb(kmh);},
+    function(){startSim(cb);},
+    {enableHighAccuracy:true,maximumAge:0,timeout:8000}
+  );
+}
+function startSim(cb){
+  document.getElementById('gps-warn').style.display='flex';
+  simIv=setInterval(function(){if(!trRec){clearInterval(simIv);return;}var t=(Date.now()-trT0)/1000;var s=Math.max(0,55+50*Math.sin(t/18)+20*Math.sin(t/7)+(Math.random()-.5)*14);curSpd=s;cb(s);},800);
+}
+function stopGPS(){if(gpsId!==null){navigator.geolocation.clearWatch(gpsId);gpsId=null;}if(simIv){clearInterval(simIv);simIv=null;}curSpd=0;document.getElementById('gps-warn').style.display='none';}
+
+/* TRIP */
+function fmtT(ms){var s=Math.floor(ms/1000),m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0');}
+function toggleTrip(){if(!trRec)startTrip();else stopTrip();}
+
+function startTrip(){
+  trRec=true;trT0=Date.now();trMax=0;trDst=0;trSmp=[];trA=0;trB=0;trC=0;trLastSpd=0;trLastTs=Date.now();
+  var btn=document.getElementById('rec-btn');btn.classList.remove('idle');btn.classList.add('recording');
+  document.getElementById('live-badge').classList.add('rec');
+  document.getElementById('live-txt').textContent='Duke Regjistruar';
+  trTimIv=setInterval(function(){
+    document.getElementById('live-timer').textContent=fmtT(Date.now()-trT0);
+    var dt=(Date.now()-trLastTs)/1000/3600;trDst+=curSpd*dt;trLastTs=Date.now();
+    document.getElementById('t-dst').textContent=trDst.toFixed(1);
+    var dv=Math.abs(curSpd-trLastSpd);
+    var acc=+(Math.min(dv*0.05,1.2)).toFixed(1);if(acc>trA)trA=acc;
+    var brk=+(Math.min(dv*0.04,1.0)).toFixed(1);if(brk>trB)trB=brk;
+    var cor=+(0.1+Math.random()*0.4).toFixed(1);if(cor>trC)trC=cor;
+    trLastSpd=curSpd;
+    document.getElementById('b-av').textContent=acc+'g';document.getElementById('b-a').style.width=Math.min(acc/1.5*100,100)+'%';
+    document.getElementById('b-bv').textContent=trB+'g';document.getElementById('b-b').style.width=Math.min(trB/1.5*100,100)+'%';
+    document.getElementById('b-cv').textContent=cor+'g';document.getElementById('b-c').style.width=Math.min(cor/1.5*100,100)+'%';
+    var gf=+(Math.max(acc,trB,cor)).toFixed(1);document.getElementById('b-gv').textContent=gf+'g';document.getElementById('b-g').style.width=Math.min(gf/1.5*100,100)+'%';
+  },500);
+  startGPS(function(kmh){setGauge(kmh);trSmp.push(kmh);if(kmh>trMax){trMax=kmh;document.getElementById('t-max').textContent=Math.round(trMax);}if(trSmp.length){document.getElementById('t-avg').textContent=Math.round(trSmp.reduce(function(a,b){return a+b;},0)/trSmp.length);}});
+}
+
+function stopTrip(){
+  trRec=false;clearInterval(trTimIv);trTimIv=null;stopGPS();setGauge(0);
+  var btn=document.getElementById('rec-btn');btn.classList.remove('recording');btn.classList.add('idle');
+  document.getElementById('live-badge').classList.remove('rec');
+  document.getElementById('live-txt').textContent='Gati';
+  var dur=Date.now()-trT0;
+  var avg=trSmp.length?Math.round(trSmp.reduce(function(a,b){return a+b;},0)/trSmp.length):0;
+  var mx=Math.round(trMax);
+  document.getElementById('rc-spd').textContent=mx;
+  document.getElementById('rc-dst').textContent=trDst.toFixed(1);
+  document.getElementById('rc-dur').textContent=fmtT(dur);
+  document.getElementById('rc-avg').textContent=avg;
+  document.getElementById('rc-acc').textContent=trA.toFixed(1)+'g';
+  document.getElementById('rc-brk').textContent=trB.toFixed(1)+'g';
+  document.getElementById('rc-cor').textContent=trC.toFixed(1)+'g';
+  document.getElementById('rc-lb-s').textContent=mx;
+  var rk=document.getElementById('rc-rk'),dl=document.getElementById('rc-rk-dl'),pos=document.getElementById('rc-lb-p');
+  if(mx>160){rk.textContent='#1';rk.style.color='var(--orange)';pos.textContent='#1';dl.textContent='🏆 Vendi i Parë!';dl.style.color='var(--orange)';}
+  else if(mx>130){rk.textContent='#2';pos.textContent='#2';dl.textContent='↑ 1 pozicion';dl.style.color='var(--green)';}
+  else if(mx>80){rk.textContent='#3';rk.style.color='var(--blue)';pos.textContent='#3';dl.textContent='↑ 2 pozicione';dl.style.color='var(--green)';}
+  else{rk.textContent='#7';rk.style.color='var(--label3)';pos.textContent='#7';dl.textContent='↓ 1 pozicion';dl.style.color='var(--red)';}
+  if(U){U.trips=(U.trips||0)+1;U.totalKm=Math.round(((U.totalKm||0)+trDst)*10)/10;U.weekKm=Math.round(((U.weekKm||0)+trDst)*10)/10;if(mx>(U.topSpeed||0))U.topSpeed=mx;try{localStorage.setItem('dr',JSON.stringify(U));}catch(e){}applyUser();}
+  var sc=document.getElementById('res-sc');if(sc)sc.scrollLeft=0;syncDots(0);
+  setTimeout(function(){document.getElementById('res-ov').classList.add('on');},300);
+}
+
+function shareTrip(){
+  var spd=document.getElementById('rc-spd').textContent;var dst=document.getElementById('rc-dst').textContent;
+  var txt='🏎️ DriveRank | '+spd+' km/h maks | '+dst+' km | via DriveRank App';
+  if(navigator.share)navigator.share({title:'DriveRank Trip',text:txt});
+  else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){toast('U kopjua!','#30d158');});
+  else toast('U shpërnda!','#30d158');
+}
+function closeRes(){document.getElementById('res-ov').classList.remove('on');var sc=document.getElementById('res-sc');if(sc)sc.scrollLeft=0;syncDots(0);}
+function syncDots(i){[0,1].forEach(function(j){var d=document.getElementById('rd'+j);if(d)d.className='res-dot'+(j===i?' on':'');});}
+function initResScroll(){var sc=document.getElementById('res-sc');if(!sc)return;sc.addEventListener('scroll',function(){syncDots(Math.round(sc.scrollLeft/sc.offsetWidth));},{passive:true});}
+
+/* DRAG */
+var dragTargets={'0-100':100,'0-200':200,'quarter':160,'eighth':120};
+var dragLabels={'0-100':'0–100 km/h','0-200':'0–200 km/h','quarter':'¼ Milje','eighth':'⅛ Milje'};
+function setDM(el,m){document.querySelectorAll('.dmc').forEach(function(c){c.classList.remove('on');});el.classList.add('on');dragMode=m;document.getElementById('dr-rt').textContent='Gati për '+dragLabels[m];document.getElementById('dr-tl').textContent=dragTargets[m]+' km/h';}
+function startDrag(){
+  var target=dragTargets[dragMode];dragT0=Date.now();var dst=0,peak=0;
+  document.getElementById('drag-rw').style.display='none';
+  var dr=document.getElementById('drag-run');dr.style.display='block';
+  dragIv=setInterval(function(){
+    var t=(Date.now()-dragT0)/1000,s=Math.min(target+5,t*t*9+(Math.random()-.5)*4);
+    dst+=s/3600*0.1;if(s>peak)peak=s;
+    document.getElementById('dr-spd').textContent=Math.round(s);
+    document.getElementById('dr-t').textContent=t.toFixed(1)+'s';
+    document.getElementById('dr-gf').textContent=(Math.min(0.5+t*.08,1.2)).toFixed(1)+'g';
+    document.getElementById('dr-d').textContent=Math.round(dst*1000)+'m';
+    document.getElementById('dr-fill').style.width=Math.min(s/target*100,100)+'%';
+    if(s>=target){clearInterval(dragIv);var ft=t.toFixed(2);setTimeout(function(){dr.style.display='none';document.getElementById('drag-rw').style.display='block';document.getElementById('db-t').textContent=ft+'s';document.getElementById('db-s').textContent=Math.round(peak);document.getElementById('db-r').textContent='#2';document.getElementById('drpg-t').textContent=ft+'s';if(U){U.bestDrag={time:ft,spd:Math.round(peak)};try{localStorage.setItem('dr',JSON.stringify(U));}catch(e){}}toast('Run: '+ft+'s · '+Math.round(peak)+' km/h 🏁','#0a84ff');},800);}
+  },100);
+}
+function cancelDrag(){clearInterval(dragIv);document.getElementById('drag-run').style.display='none';document.getElementById('drag-rw').style.display='block';}
+
+/* RANKING SCOPE */
+function setScope(sc){
+  document.getElementById('sc-city').classList.toggle('on',sc==='city');
+  document.getElementById('sc-reg').classList.toggle('on',sc==='region');
+  var city=U?U.city:'Qyteti';
+  if(sc==='city'){document.getElementById('rk-sub').textContent=city+' · Live';document.getElementById('rk-city-lbl').textContent='në '+city+' sot';}
+  else{document.getElementById('rk-sub').textContent='Rajoni · Kosova';document.getElementById('rk-city-lbl').textContent='në Kosovë sot';}
+}
+
+/* TOAST */
+var tT;
+function toast(msg,color){color=color||'#0a84ff';clearTimeout(tT);document.getElementById('toast-msg').textContent=msg;document.getElementById('toast-dot').style.background=color;var t=document.getElementById('toast');t.classList.add('on');tT=setTimeout(function(){t.classList.remove('on');},2800);}
+
+/* ══════════════════════════════
+   SHARE CARD (Instagram-ready 1:1)
+══════════════════════════════ */
+function generateShareCard(){
+  var canvas=document.getElementById('share-canvas');
+  var ctx=canvas.getContext('2d');
+  var W=1080,H=1080;
+  canvas.width=W;canvas.height=H;
+
+  var isDark=document.documentElement.getAttribute('data-theme')!=='light';
+  var bg1=isDark?'#000000':'#f2f2f7';
+  var bg2=isDark?'#1c1c1e':'#ffffff';
+  var textPrimary=isDark?'#ffffff':'#000000';
+  var textSecondary=isDark?'rgba(255,255,255,0.5)':'rgba(60,60,67,0.5)';
+
+  // Background
+  ctx.fillStyle=bg1;
+  ctx.fillRect(0,0,W,H);
+
+  // Top accent gradient bar
+  var grad=ctx.createLinearGradient(0,0,W,0);
+  grad.addColorStop(0,'#0a84ff');
+  grad.addColorStop(1,'#30d158');
+  ctx.fillStyle=grad;
+  ctx.fillRect(0,0,W,8);
+
+  // Card background
+  ctx.fillStyle=bg2;
+  roundRect(ctx,60,60,W-120,H-120,40);
+  ctx.fill();
+
+  // Logo
+  ctx.font='700 52px -apple-system,sans-serif';
+  ctx.fillStyle='#0a84ff';
+  ctx.textAlign='left';
+  ctx.fillText('Drive', 120, 160);
+  ctx.fillStyle=textPrimary;
+  // measure "Drive" to position "Rank"
+  var dw=ctx.measureText('Drive').width;
+  ctx.font='700 52px -apple-system,sans-serif';
+  ctx.fillText('Rank', 120+dw, 160);
+
+  // Date
+  var now=new Date();
+  var dateStr=now.toLocaleDateString('sq',{day:'numeric',month:'long',year:'numeric'});
+  ctx.font='300 34px -apple-system,sans-serif';
+  ctx.fillStyle=textSecondary;
+  ctx.fillText(dateStr, 120, 210);
+
+  // Big speed number
+  var spd=document.getElementById('rc-spd')?document.getElementById('rc-spd').textContent:'0';
+  ctx.font='800 280px -apple-system,sans-serif';
+  ctx.fillStyle='#0a84ff';
+  ctx.textAlign='center';
+  ctx.fillText(spd, W/2, 560);
+
+  ctx.font='400 48px -apple-system,sans-serif';
+  ctx.fillStyle=textSecondary;
+  ctx.fillText('km/orë maksimale', W/2, 620);
+
+  // Divider
+  ctx.strokeStyle=isDark?'rgba(255,255,255,.1)':'rgba(60,60,67,.1)';
+  ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(120,680);ctx.lineTo(W-120,680);ctx.stroke();
+
+  // Stats row
+  var dst=document.getElementById('rc-dst')?document.getElementById('rc-dst').textContent:'0';
+  var dur=document.getElementById('rc-dur')?document.getElementById('rc-dur').textContent:'0:00';
+  var avg=document.getElementById('rc-avg')?document.getElementById('rc-avg').textContent:'0';
+  var city=U?U.city:'Qyteti';
+
+  var stats=[
+    {val:dst,lbl:'km'},
+    {val:dur,lbl:'kohëzgjatja'},
+    {val:avg,lbl:'mes. km/h'}
+  ];
+  var colW=(W-240)/3;
+  stats.forEach(function(s,i){
+    var cx=120+i*colW+colW/2;
+    ctx.font='700 72px -apple-system,sans-serif';
+    ctx.fillStyle=textPrimary;
+    ctx.textAlign='center';
+    ctx.fillText(s.val,cx,790);
+    ctx.font='300 32px -apple-system,sans-serif';
+    ctx.fillStyle=textSecondary;
+    ctx.fillText(s.lbl,cx,840);
+  });
+
+  // City + rank
+  var rk=document.getElementById('rc-rk')?document.getElementById('rc-rk').textContent:'#—';
+  ctx.font='600 38px -apple-system,sans-serif';
+  ctx.fillStyle=textSecondary;
+  ctx.textAlign='center';
+  ctx.fillText(rk+' në '+city+' · DriveRank', W/2, 940);
+
+  // Bottom gradient bar
+  ctx.fillStyle=grad;
+  ctx.fillRect(0,H-8,W,8);
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+}
+
+function openShareCard(){
+  generateShareCard();
+  document.getElementById('share-ov').classList.add('on');
+}
+function closeShareOv(){
+  document.getElementById('share-ov').classList.remove('on');
+}
+function downloadShareCard(){
+  var canvas=document.getElementById('share-canvas');
+  var link=document.createElement('a');
+  link.download='driverank-trip.png';
+  link.href=canvas.toDataURL('image/png');
+  link.click();
+  toast('Foto u ruajt në galeri 📸','#30d158');
+}
+function nativeShare(){
+  var canvas=document.getElementById('share-canvas');
+  canvas.toBlob(function(blob){
+    if(navigator.share&&navigator.canShare){
+      var file=new File([blob],'driverank-trip.png',{type:'image/png'});
+      if(navigator.canShare({files:[file]})){
+        navigator.share({files:[file],title:'DriveRank Trip',text:'Shikoni udhëtimin tim në DriveRank!'}).catch(function(){});
+        return;
+      }
+    }
+    downloadShareCard();
+  },'image/png');
+}
+
+</script>
+</body>
+</html>
